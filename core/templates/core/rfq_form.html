@@ -1,0 +1,250 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<style>
+    /* Edge-to-Edge Editorial Layout */
+    .rfq-wrapper { 
+        padding: 60px 5%; 
+        max-width: 1600px; 
+        margin: 0 auto; 
+        display: grid; 
+        grid-template-columns: 1.2fr 1fr; 
+        gap: 100px; 
+    }
+    
+    .section-title { 
+        font-size: 1.2rem; 
+        text-transform: uppercase; 
+        letter-spacing: 4px; 
+        font-weight: 400; 
+        margin-bottom: 40px; 
+        border-bottom: 1px solid var(--border); 
+        padding-bottom: 16px; 
+    }
+
+    /* Minimalist Cart List (Replacing the standard Table) */
+    .cart-list { display: flex; flex-direction: column; }
+    .cart-item { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: flex-start; 
+        padding: 24px 0; 
+        border-bottom: 1px solid rgba(255,255,255,0.05); 
+    }
+    
+    .item-info h4 { 
+        font-size: 0.95rem; 
+        text-transform: uppercase; 
+        letter-spacing: 1.5px; 
+        font-weight: 400; 
+        margin-bottom: 8px; 
+    }
+    .item-meta { 
+        font-size: 0.75rem; 
+        color: var(--text-muted); 
+        text-transform: uppercase; 
+        letter-spacing: 1px; 
+        margin-bottom: 12px;
+    }
+    .remove-btn { 
+        font-size: 0.65rem; 
+        text-transform: uppercase; 
+        color: var(--text-muted); 
+        text-decoration: none; 
+        letter-spacing: 2px; 
+        transition: var(--transition-fast); 
+        border-bottom: 1px solid transparent;
+    }
+    .remove-btn:hover { 
+        color: var(--text-main); 
+        border-bottom-color: var(--text-main);
+    }
+    
+    .item-price { 
+        font-size: 1rem; 
+        font-weight: 400; 
+        letter-spacing: 1px; 
+        text-align: right;
+    }
+
+    /* Total Computation Area */
+    .grand-total-row { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        padding: 40px 0; 
+        margin-top: 20px;
+    }
+    .grand-total-label { 
+        font-size: 0.8rem; 
+        text-transform: uppercase; 
+        letter-spacing: 2px; 
+        color: var(--text-muted); 
+    }
+    .grand-total-value { 
+        font-size: 1.8rem; 
+        font-weight: 300; 
+        letter-spacing: 2px; 
+    }
+
+    /* Editorial Form Inputs (Bottom Border Only) */
+    .form-group { margin-bottom: 40px; }
+    .form-group label { 
+        display: block; 
+        font-size: 0.7rem; 
+        text-transform: uppercase; 
+        letter-spacing: 2px; 
+        color: var(--text-muted); 
+        margin-bottom: 12px; 
+    }
+    .form-group input, .form-group textarea { 
+        width: 100%; 
+        background: transparent; 
+        border: none; 
+        border-bottom: 1px solid var(--border); 
+        color: var(--text-main); 
+        font-family: inherit; 
+        font-size: 0.95rem; 
+        padding: 8px 0; 
+        border-radius: 0;
+        transition: border-color 0.4s ease; 
+    }
+    .form-group input:focus, .form-group textarea:focus { 
+        outline: none; 
+        border-bottom-color: var(--text-main); 
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder {
+        color: #333;
+        font-weight: 300;
+        letter-spacing: 1px;
+    }
+    
+    /* Sharp Submission Button */
+    .submit-btn { 
+        background: var(--text-main); 
+        color: var(--bg-main); 
+        border: none; 
+        padding: 20px; 
+        width: 100%; 
+        font-size: 0.85rem; 
+        text-transform: uppercase; 
+        letter-spacing: 3px; 
+        font-weight: 600; 
+        cursor: pointer; 
+        transition: background 0.4s ease; 
+        margin-top: 20px;
+    }
+    .submit-btn:hover { background: #d4d4d8; }
+    .submit-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+    .empty-state {
+        padding: 60px 0;
+        text-align: center;
+    }
+    .empty-state a {
+        display: inline-block;
+        margin-top: 20px;
+        color: var(--text-main);
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        text-decoration: none;
+        border-bottom: 1px solid var(--text-main);
+        padding-bottom: 4px;
+    }
+
+    @media (max-width: 900px) {
+        .rfq-wrapper { grid-template-columns: 1fr; gap: 60px; }
+    }
+</style>
+
+<div class="rfq-wrapper">
+    <!-- Left Column: Production Overview -->
+    <div>
+        <h2 class="section-title">Production Overview</h2>
+        
+        {% if selected_items %}
+            <div class="cart-list">
+                {% for item in selected_items %}
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h4>{{ item.product.name }}</h4>
+                        <div class="item-meta">
+                            Base: <span class="price-format-target" data-raw-price="{{ item.product.base_wholesale_price }}"></span> | Volume: {{ item.quantity }} Units
+                        </div>
+                        <a href="{% url 'remove_from_batch' item.product.id %}" class="remove-btn">Drop Line</a>
+                    </div>
+                    <div class="item-price price-format-target" data-raw-price="{{ item.line_total }}">
+                        <!-- JS Formatter injects INR string here -->
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="grand-total-row">
+                <span class="grand-total-label">Est. Capital Requirement</span>
+                <span class="grand-total-value price-format-target" data-raw-price="{{ grand_total }}"></span>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;">No active configurations staged.</p>
+                <a href="{% url 'catalog' %}">Return to Collection</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Corporate Credentials -->
+    <div>
+        <h2 class="section-title">Corporate Credentials</h2>
+        
+        <form method="POST" action="{% url 'submit_rfq' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Registered Corporate Entity</label>
+                <input type="text" name="company_name" required placeholder="e.g., Orangers Retail Group LLC">
+            </div>
+            
+            <div class="form-group">
+                <label>Procurement Contact Email</label>
+                <input type="email" name="email" required placeholder="procurement@brand.com">
+            </div>
+            
+            <div class="form-group">
+                <label>Tax Identification / EIN (Optional)</label>
+                <input type="text" name="tax_id" placeholder="XX-XXXXXXX">
+            </div>
+            
+            <div class="form-group">
+                <label>Specification Notes & Logistics</label>
+                <textarea name="notes" rows="3" placeholder="Detail colorway distributions, custom labeling, or priority freight requests..."></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn" {% if not selected_items %}disabled{% endif %}>
+                Dispatch Configuration
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Indian Currency Formatter (e.g., ₹ 1,50,000.00)
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Find every element needing currency formatting and convert the raw database value
+        const priceElements = document.querySelectorAll('.price-format-target');
+        
+        priceElements.forEach(el => {
+            const rawPrice = parseFloat(el.getAttribute('data-raw-price'));
+            if (!isNaN(rawPrice)) {
+                el.innerText = inrFormatter.format(rawPrice);
+            }
+        });
+    });
+</script>
+{% endblock %}

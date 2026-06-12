@@ -1,0 +1,137 @@
+{% extends 'core/base.html' %}
+{% block title %}ORANGERS | Atelier Command{% endblock %}
+
+{% block content %}
+<style>
+    /* Workspace Hero */
+    .workspace-header { padding: 40px 5%; }
+    .workspace-header h1 { font-size: 2rem; letter-spacing: 6px; text-transform: uppercase; font-weight: 300; }
+
+    /* The Pipeline Board */
+    .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        padding: 0 5% 40px 5%;
+        height: 70vh;
+        overflow-x: auto;
+    }
+
+    .kanban-column {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        min-width: 280px; /* Ensures it looks good on mobile */
+    }
+
+    .column-header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-badge {
+        font-size: 0.6rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .drop-zone {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+    }
+
+    /* Cards - The "Luxury Ticket" look */
+    .inquiry-card {
+        background: #0d0d0d;
+        border: 1px solid rgba(255,255,255,0.05);
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: grab;
+        border-radius: 8px;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        border-left: 3px solid transparent;
+    }
+    .inquiry-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .inquiry-card.drag-active { opacity: 0.3; }
+
+    .card-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    .card-meta { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Drag effects */
+    .drop-zone.drag-over { background: rgba(255, 107, 0, 0.05); border: 1px dashed var(--accent); }
+
+    @media (max-width: 992px) {
+        .kanban-board { grid-template-columns: 1fr; height: auto; }
+    }
+</style>
+
+<div class="workspace-header">
+    <h1>Production Pipeline</h1>
+</div>
+
+<div class="kanban-board">
+    {% for status, label in inquiries.model.STATUS_CHOICES %}
+    <div class="kanban-column">
+        <div class="column-header">
+            <span class="text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">{{ label }}</span>
+            <span class="status-badge bg-dark" id="count-{{ status }}">0</span>
+        </div>
+        <div class="drop-zone" id="{{ status }}" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+            {% for req in inquiries %}{% if req.status == status %}
+                <div class="inquiry-card" id="card-{{ req.id }}" draggable="true" ondragstart="drag(event)" ondragend="dragEnd(event)">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="card-meta" style="color: var(--accent);">RFP-{{ req.id|stringformat:"04d" }}</span>
+                    </div>
+                    <div class="card-title">{{ req.company_name }}</div>
+                    <div class="card-meta">{{ req.contact_email }}</div>
+                </div>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script>
+    function updateCounters() {
+        const statuses = ['new', 'quoted', 'production', 'shipped'];
+        statuses.forEach(status => {
+            const count = document.getElementById(status).children.length;
+            document.getElementById('count-' + status).innerText = count;
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", updateCounters);
+
+    function allowDrop(ev) { ev.preventDefault(); }
+    function dragEnter(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
+    function dragLeave(ev) { ev.currentTarget.classList.remove('drag-over'); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); ev.target.classList.add('drag-active'); }
+    function dragEnd(ev) { ev.target.classList.remove('drag-active'); }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const dropZone = ev.currentTarget;
+        dropZone.classList.remove('drag-over');
+        const card = document.getElementById(ev.dataTransfer.getData("text"));
+        dropZone.appendChild(card);
+        updateCounters();
+
+        fetch('{% url "update_inquiry_status" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.getElementById('csrfToken').value },
+            body: JSON.stringify({ 'inquiry_id': card.id.replace('card-', ''), 'new_status': dropZone.id })
+        });
+    }
+</script>
+{% endblock %}

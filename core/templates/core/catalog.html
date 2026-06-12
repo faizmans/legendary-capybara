@@ -1,0 +1,331 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<style>
+    /* Ultra-Premium Editorial Layout */
+    .catalog-wrapper { 
+        padding: 60px 2%; 
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+    
+    .title-area { 
+        text-align: center; 
+        margin-bottom: 100px; 
+        padding-top: 40px;
+    }
+    .title-area h1 { 
+        font-size: 2.2rem; 
+        text-transform: uppercase; 
+        letter-spacing: 6px; 
+        font-weight: 300; 
+        margin-bottom: 16px; 
+    }
+    .title-area p { 
+        font-size: 0.8rem; 
+        color: var(--text-muted); 
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    /* Strict Grid Alignment */
+    .matrix-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); 
+        gap: 100px 40px; 
+        align-items: stretch; /* Forces all columns to match heights */
+    }
+    
+    .product-article { 
+        display: flex; 
+        flex-direction: column; 
+        height: 100%;
+        opacity: 0;
+        transform: translateY(60px);
+        transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .product-article.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* 
+      FIXED IMAGE WRAPPER 
+      This is the magic box. It forces every product to have the exact same 
+      image container size (4/5 ratio), preventing layout jumping.
+    */
+    .image-wrapper { 
+        width: 100%; 
+        aspect-ratio: 4 / 5; /* Fixed shape for EVERY image box */
+        background: transparent; 
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center; /* Centers short images vertically */
+        justify-content: center; /* Centers narrow images horizontally */
+        overflow: hidden;
+    }
+    
+    .image-wrapper img { 
+        width: 100%; 
+        height: 100%; /* Forces image to obey the wrapper's height */
+        object-fit: contain; /* Fits image inside the box WITHOUT cropping or stretching */
+        object-position: center; 
+        
+        image-rendering: -webkit-optimize-contrast; 
+        image-rendering: crisp-edges;
+        transition: opacity 0.4s ease; 
+    }
+    
+    /* Premium fade to preserve 100% quality */
+    .product-article:hover .image-wrapper img { 
+        opacity: 0.85; 
+    }
+
+    /* Minimalist Typography */
+    .product-meta { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: baseline; 
+        margin-bottom: 12px;
+        margin-top: auto; /* Pushes all text/controls cleanly to the bottom */
+    }
+    .product-title { 
+        font-size: 1rem; 
+        text-transform: uppercase; 
+        letter-spacing: 2px; 
+        font-weight: 400; 
+        transition: color 0.3s ease;
+    }
+    .product-title:hover { color: var(--text-muted); }
+    
+    .product-sku { 
+        font-size: 0.7rem; 
+        color: var(--text-muted); 
+        letter-spacing: 1.5px; 
+    }
+    .product-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 30px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+    }
+
+    /* Architectural Controls */
+    .b2b-controls {
+        border-top: 1px solid var(--border);
+        padding-top: 24px;
+    }
+    
+    .price-display { 
+        font-size: 1.2rem; 
+        font-weight: 300; 
+        letter-spacing: 2px;
+        margin-bottom: 24px;
+    }
+
+    /* Razor-Thin Custom Slider */
+    .slider-container { margin-bottom: 24px; }
+    input[type=range] { 
+        -webkit-appearance: none; 
+        appearance: none;
+        width: 100%; 
+        background: transparent; 
+    }
+    input[type=range]:focus { outline: none; }
+    input[type=range]::-webkit-slider-runnable-track { 
+        width: 100%; 
+        height: 1px; 
+        cursor: pointer; 
+        background: var(--border-focus); 
+    }
+    input[type=range]::-webkit-slider-thumb { 
+        height: 12px; 
+        width: 12px; 
+        border-radius: 50%; 
+        background: var(--text-main); 
+        cursor: pointer; 
+        -webkit-appearance: none; 
+        appearance: none;
+        margin-top: -5px; 
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+        transform: scale(1.5);
+    }
+    
+    .tier-indicator { 
+        font-size: 0.7rem; 
+        color: var(--text-muted); 
+        display: flex; 
+        justify-content: space-between; 
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-top: 16px;
+    }
+    
+    /* Ghost Editorial Button */
+    .add-btn { 
+        background: transparent; 
+        color: var(--text-main); 
+        border: 1px solid var(--text-main); 
+        padding: 16px; 
+        width: 100%; 
+        font-weight: 400; 
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        cursor: pointer; 
+        transition: all 0.4s ease; 
+    }
+    .add-btn:hover { 
+        background: var(--text-main);
+        color: var(--bg-main);
+    }
+
+    @media (max-width: 768px) {
+        .matrix-grid { grid-template-columns: 1fr; gap: 80px 0; }
+        .image-wrapper { aspect-ratio: 1 / 1; } /* Slightly squarer on mobile for better fit */
+    }
+</style>
+
+<div class="catalog-wrapper">
+    <div class="title-area">
+        <h1>The Collection</h1>
+        <p>Dynamic Wholesale Configurations</p>
+    </div>
+
+    <div class="matrix-grid">
+        {% for product in products %}
+        <article class="product-article" data-index="{{ forloop.counter0 }}">
+            
+            <a href="{% url 'product_detail' product.id %}" style="display: block;">
+                <!-- The Fixed Image Box -->
+                <div class="image-wrapper">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" {% if forloop.counter <= 2 %}fetchpriority="high"{% endif %}>
+                    {% endif %}
+                </div>
+            </a>
+
+            <div class="product-meta">
+                <a href="{% url 'product_detail' product.id %}" style="color: inherit; text-decoration: none;">
+                    <h2 class="product-title">{{ product.name }}</h2>
+                </a>
+                <span class="product-sku">REF | {{ product.sku }}</span>
+            </div>
+            <p class="product-desc">{{ product.description }}</p>
+
+            <div class="b2b-controls">
+                <div class="price-display">
+                    <span class="price-format-target" id="unit-price-{{ product.id }}" data-raw-price="{{ product.base_wholesale_price }}">
+                        ₹{{ product.base_wholesale_price }}
+                    </span> 
+                    <span style="font-size:0.65rem; color:var(--text-muted); letter-spacing: 1px;">/ UNIT</span>
+                </div>
+
+                <form action="{% url 'add_to_batch' product.id %}" method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="slider-container">
+                        <input type="range" 
+                               name="quantity" 
+                               min="50" 
+                               max="1000" 
+                               step="50" 
+                               value="100" 
+                               data-product-id="{{ product.id }}"
+                               data-base-price="{{ product.base_wholesale_price }}"
+                               data-tiers="{% for tier in product.tiers.all %}{{ tier.min_quantity }}:{{ tier.discount_percentage }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                               oninput="handleSliderInput(this)">
+                        
+                        <div class="tier-indicator">
+                            <span>Vol: <strong style="color: var(--text-main);" id="qty-lbl-{{ product.id }}">100</strong> U</span>
+                            <span>Base: ₹{{ product.base_wholesale_price }}</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="add-btn">Add to Inquiry</button>
+                </form>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const articles = document.querySelectorAll('.product-article');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }, {
+            rootMargin: '0px 0px -50px 0px',
+            threshold: 0.1
+        });
+
+        articles.forEach(article => {
+            const idx = parseInt(article.getAttribute('data-index') || 0);
+            article.style.transitionDelay = `${idx * 100}ms`;
+            observer.observe(article);
+        });
+    });
+
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const priceElements = document.querySelectorAll('.price-format-target');
+        priceElements.forEach(el => {
+            const rawPrice = parseFloat(el.getAttribute('data-raw-price'));
+            if (!isNaN(rawPrice)) {
+                el.innerText = inrFormatter.format(rawPrice);
+            }
+        });
+    });
+
+    function handleSliderInput(slider) {
+        const productId = slider.getAttribute('data-product-id');
+        const basePrice = parseFloat(slider.getAttribute('data-base-price'));
+        const targetQty = parseInt(slider.value);
+        
+        document.getElementById('qty-lbl-' + productId).innerText = targetQty;
+        
+        const rawTiers = slider.getAttribute('data-tiers');
+        let appliedDiscount = 0;
+        
+        if (rawTiers) {
+            const tiers = rawTiers.split(',').map(item => {
+                const parts = item.split(':');
+                return { min: parseInt(parts[0]), disc: parseInt(parts[1]) };
+            });
+            
+            tiers.sort((a, b) => b.min - a.min);
+            
+            for (let tier of tiers) {
+                if (targetQty >= tier.min) {
+                    appliedDiscount = tier.disc;
+                    break;
+                }
+            }
+        }
+        
+        const calculatedPrice = basePrice - (basePrice * (appliedDiscount / 100));
+        document.getElementById('unit-price-' + productId).innerText = inrFormatter.format(calculatedPrice);
+    }
+</script>
+{% endblock %}

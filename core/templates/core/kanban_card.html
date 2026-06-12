@@ -1,0 +1,10 @@
+<div class="inquiry-card" id="card-{{ req.id }}" draggable="true" ondragstart="drag(event)" ondragend="dragEnd(event)">
+    <div class="card-meta" style="margin-bottom: 8px;">
+        <span class="card-id">RFP-{{ req.id|stringformat:"04d" }}</span> 
+    </div>
+    <div class="card-title">{{ req.company_name }}</div>
+    <div class="card-meta">{{ req.contact_email }}</div>
+    <div style="margin-top: 15px; border-top: 1px dashed #333; padding-top: 10px;" class="card-meta">
+        Items: {{ req.items.count|default:"-" }}
+    </div>
+</div>

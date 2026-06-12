@@ -1,0 +1,200 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<style>
+    /* BREAK OUT OF BASE.HTML CONTAINER */
+    main { 
+        max-width: 100% !important; 
+        padding: 0 !important; 
+        margin: 0 !important; 
+        background: #000;
+    }
+    
+    /* FULLSCREEN SCROLL SNAPPING */
+    html {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+    }
+    footer { scroll-snap-align: end; margin-top: 0 !important; }
+
+    /* FULL BLEED CAMPAIGN SLIDE */
+    .campaign-slide {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end; 
+        padding: 8% 5%;
+        overflow: hidden;
+        background: #000;
+    }
+
+    /* Edge-to-Edge Image (No stretching, beautiful crop) */
+    .campaign-bg {
+        position: absolute;
+        top: 0; left: 0; 
+        width: 100%; height: 100%;
+        object-fit: cover;
+        object-position: center; /* Keeps the center of the photo in view */
+        z-index: 1;
+        opacity: 0.6; /* Darkened slightly so text is always readable */
+        transform: scale(1.1); 
+        transition: transform 2.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 2s ease;
+    }
+
+    .campaign-overlay {
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 100%; height: 60%;
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .slide-content {
+        position: relative;
+        z-index: 3;
+        max-width: 900px;
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 1.2s ease 0.4s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s;
+    }
+
+    .campaign-slide.is-visible .slide-content { opacity: 1; transform: translateY(0); }
+    .campaign-slide.is-visible .campaign-bg { transform: scale(1); opacity: 0.8; }
+
+    /* Typography */
+    .kicker { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
+    .title { font-size: clamp(3rem, 6vw, 6rem); font-weight: 300; text-transform: uppercase; letter-spacing: 8px; line-height: 1.1; margin-bottom: 24px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+    .desc { font-size: 1rem; color: #d4d4d8; line-height: 1.6; margin-bottom: 40px; letter-spacing: 1px; max-width: 600px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+
+    .btn-campaign {
+        display: inline-block;
+        border: 1px solid var(--text-main);
+        color: var(--text-main);
+        background: transparent;
+        padding: 18px 40px;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        font-size: 0.75rem;
+        text-decoration: none;
+        transition: all 0.5s ease;
+    }
+    .btn-campaign:hover { background: var(--text-main); color: var(--bg-main); }
+
+
+    /* THE MANIFESTO */
+    .manifesto-slide {
+        position: relative;
+        width: 100vw;
+        min-height: 100vh;
+        scroll-snap-align: start;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 10% 15%;
+    }
+    
+    .manifesto-row {
+        position: relative;
+        padding: 60px 0;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        align-items: baseline;
+        gap: 80px;
+        opacity: 0;
+        transform: translateX(-40px);
+        transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .manifesto-row:last-child { border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .manifesto-slide.is-visible .manifesto-row { opacity: 1; transform: translateX(0); }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(2) { transition-delay: 0.2s; }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(3) { transition-delay: 0.4s; }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(4) { transition-delay: 0.6s; }
+
+    .m-num { font-size: 1.5rem; color: var(--accent); font-weight: 300; }
+    .m-title { font-size: 2.5rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 300; width: 400px; flex-shrink: 0; }
+    .m-text { font-size: 1rem; color: var(--text-muted); line-height: 1.8; max-width: 500px; font-weight: 300; }
+
+    @media (max-width: 1000px) {
+        .title { font-size: 2.5rem; letter-spacing: 4px; }
+        .manifesto-slide { padding: 15% 5%; }
+        .manifesto-row { flex-direction: column; gap: 20px; padding: 40px 0; }
+        .m-title { width: 100%; font-size: 1.8rem; }
+    }
+</style>
+
+<!-- SLIDE 1: Static Hero Brand Statement -->
+<section class="campaign-slide">
+    <div class="campaign-bg" style="background: radial-gradient(circle at center, #1a1a24 0%, #000 100%);"></div>
+    <div class="campaign-overlay"></div>
+    
+    <div class="slide-content">
+        <div class="kicker">Est. 2026 // Global Infrastructure</div>
+        <h1 class="title">Architecture<br>Of Clothing.</h1>
+        <p class="desc">A vertically integrated B2B manufacturing collective. Engineering premium, ready-to-wear apparel matrices for sovereign boutiques and high-tier fashion labels at industrial scale.</p>
+        <a href="{% url 'catalog' %}" class="btn-campaign">Access Matrix</a>
+    </div>
+</section>
+
+<!-- SLIDES 2+: Dynamically Generated from CampaignSlide Database -->
+{% for campaign in campaigns %}
+<section class="campaign-slide">
+    {% if campaign.image %}
+        <!-- Full Bleed Model Image -->
+        <img src="{{ campaign.image.url }}" class="campaign-bg" alt="{{ campaign.title }}">
+    {% endif %}
+    <div class="campaign-overlay"></div>
+    
+    <div class="slide-content">
+        {% if campaign.kicker %}<div class="kicker">{{ campaign.kicker }}</div>{% endif %}
+        <h2 class="title">{{ campaign.title }}</h2>
+        {% if campaign.description %}<p class="desc">{{ campaign.description }}</p>{% endif %}
+        <a href="{{ campaign.link_url }}" class="btn-campaign">{{ campaign.button_text }}</a>
+    </div>
+</section>
+{% endfor %}
+
+<!-- FINAL SLIDE: The Operations Manifesto -->
+<section class="manifesto-slide" id="operations">
+    <div class="kicker" style="margin-bottom: 60px;">The Ecosystem Architecture</div>
+    
+    <div class="manifesto-row">
+        <div class="m-num">01</div>
+        <div class="m-title">Verifiable<br>Sourcing.</div>
+        <div class="m-text">Every thread processed inside our production centers originates from contract-backed botanical properties. We bypass generic broker systems to secure premier cotton and linens directly from the soil source.</div>
+    </div>
+    
+    <div class="manifesto-row">
+        <div class="m-num">02</div>
+        <div class="m-title">Matrix<br>Scaling.</div>
+        <div class="m-text">Replacing rigid fixed-price structures with fluid algorithmic pricing curves. Scale down to mid-tier 50-unit exploratory runs or ramp up to macro industrial shipments seamlessly without friction.</div>
+    </div>
+    
+    <div class="manifesto-row">
+        <div class="m-num">03</div>
+        <div class="m-title">White-Label<br>Logistics.</div>
+        <div class="m-text">Delivered in neutral, highly protected container packages complete with custom-punched structural wash-tags prepared specifically for your company's localized branding drop.</div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const slides = document.querySelectorAll('.campaign-slide, .manifesto-slide');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                } else {
+                    entry.target.classList.remove('is-visible');
+                }
+            });
+        }, { threshold: 0.35 });
+
+        slides.forEach(slide => observer.observe(slide));
+    });
+</script>
+{% endblock %}

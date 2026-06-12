@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ORANGERS | Premium B2B Haute Apparel Platform{% endblock %}</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Iconic High-Fashion Minimalist Variables */
+        :root {
+            --accent: #ff6b00;
+            --bg-main: #000000;
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #888899;
+            --font-display: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            --main-anim-delay: 1s; /* Default delay for first load */
+        }
+
+        /* Core Overrides */
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-display);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Initial Page Load Curtain */
+        .page-reveal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-main);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: slideCurtainUp 1.2s cubic-bezier(0.77, 0, 0.175, 1) 0.8s forwards;
+            pointer-events: none;
+        }
+        .page-reveal-logo {
+            font-size: clamp(2rem, 5vw, 3rem);
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            font-weight: 300;
+            animation: fadeOutLogo 0.8s ease 0.4s forwards;
+        }
+
+        /* Top Notification Ticker */
+        .ticker-wrap {
+            background: #050505;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        /* Glassmorphism Header */
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid transparent;
+            transition: all 0.4s ease;
+        }
+        header.scrolled {
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--text-main) !important;
+            text-decoration: none;
+        }
+
+        /* Hover Navigation */
+        .nav-links a {
+            color: var(--text-main);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            padding: 8px 0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .nav-links a.nav-hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%;
+            width: 0; height: 1px;
+            background: var(--text-main);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-links a.nav-hover:hover::after, .nav-links a.active::after { width: 100%; }
+
+        /* Sharp CTA Button */
+        .batch-cta {
+            border: 1px solid var(--border);
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .batch-cta:hover {
+            background: var(--text-main);
+            color: var(--bg-main) !important;
+        }
+        .counter-badge {
+            color: var(--accent);
+            margin-left: 6px;
+        }
+
+        /* Toast Notifications */
+        .toast-wrapper {
+            position: fixed;
+            bottom: 40px; right: 40px;
+            z-index: 2000;
+        }
+        .custom-toast {
+            background: var(--text-main);
+            color: var(--bg-main);
+            padding: 16px 30px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Main Content Animation */
+        main {
+            flex: 1;
+            opacity: 0;
+            animation: fadeInContent 1s ease var(--main-anim-delay) forwards;
+        }
+
+        /* Editorial Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            background: #000;
+        }
+        .footer-heading {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.3s;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+        .footer-links a:hover { color: var(--text-main); }
+
+        /* Animations */
+        @keyframes slideCurtainUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100%); display: none; }
+        }
+        @keyframes fadeOutLogo {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.95); }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeInContent {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Loading Curtain -->
+    <div class="page-reveal" id="introCurtain">
+        <div class="page-reveal-logo">ORANGERS</div>
+    </div>
+
+    <!-- INLINE SCRIPT: Instantly removes curtain if user has already visited -->
+    <script>
+        if (sessionStorage.getItem('hasSeenIntro')) {
+            // Hide curtain instantly
+            document.getElementById('introCurtain').style.display = 'none';
+            // Remove main body fade-in delay so navigation feels instant
+            document.documentElement.style.setProperty('--main-anim-delay', '0s');
+        } else {
+            // Record first visit
+            sessionStorage.setItem('hasSeenIntro', 'true');
+        }
+    </script>
+
+
+    
+    <!-- Bootstrap Navbar -->
+    <header id="main-header" class="sticky-top">
+        <nav class="navbar navbar-expand-lg py-3 px-3 px-md-5">
+            <div class="container-fluid p-0">
+                <a href="{% url 'home' %}" class="brand-logo">ORANGERS</a>
+                
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                    <div class="nav-links d-flex flex-column flex-lg-row align-items-lg-center gap-4 mt-4 mt-lg-0">
+                        <a href="{% url 'home' %}" class="nav-hover {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Showroom</a>
+                        <a href="{% url 'catalog' %}" class="nav-hover {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}">Collection</a>
+                        
+                        <a href="{% url 'submit_rfq' %}" class="batch-cta text-decoration-none d-inline-flex align-items-center">
+                            Review Bundle 
+                            <span class="counter-badge">
+                                [{{ request.session.inquiry_batch|length|default:"0" }}]
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Bootstrap Toasts Wrapper -->
+    <div class="toast-wrapper d-flex flex-column gap-2">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="custom-toast shadow d-flex justify-content-between align-items-center rounded-0">
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-close btn-close-white ms-4 opacity-50" onclick="this.closest('.custom-toast').remove();"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Dynamic Workspace -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap Footer -->
+    <footer class="pt-5 pb-4 mt-5">
+        <div class="container-fluid px-5">
+            <div class="row gx-5 gy-5 pb-5">
+                <!-- Brand Col -->
+                <div class="col-lg-5">
+                    <a href="{% url 'home' %}" class="brand-logo" style="font-size: 1.2rem; letter-spacing: 4px;">ORANGERS</a>
+                    <p class="text-muted mt-4" style="font-size: 0.85rem; line-height: 1.8; max-width: 400px;">
+                        Industrial scale luxury garment processing systems engineering. Sustainable premium textile development for global partners.
+                    </p>
+                </div>
+                <!-- Links Col 1 -->
+                <div class="col-lg-3 col-md-6 footer-links">
+                    <h4 class="footer-heading">Sourcing Portal</h4>
+                    <a href="{% url 'home' %}">Atelier Showroom</a>
+                    <a href="{% url 'catalog' %}">The Collection</a>
+                    <a href="{% url 'submit_rfq' %}">Active Procurements</a>
+                </div>
+                <!-- Links Col 2 -->
+                <div class="col-lg-3 col-md-6 footer-links">
+                    <h4 class="footer-heading">Legal & Identity</h4>
+                    <a href="#">Corporate Terms</a>
+                    <a href="#">Production Timelines</a>
+                    <a href="#">NDA Framework</a>
+                </div>
+            </div>
+            
+            <div class="row pt-4 border-top border-secondary opacity-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">
+                <div class="col-md-6 text-center text-md-start mb-2 mb-md-0 text-muted">
+                    &copy; 2026 ORANGERS Atelier Group
+                </div>
+                <div class="col-md-6 text-center text-md-end text-muted">
+                    Confidential B2B Ecosystem
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS Bundle (Includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Auto hide toasts gracefully
+            const toasts = document.querySelectorAll('.custom-toast');
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 4000);
+            });
+
+            // Dynamic header shrinking on scroll
+            const header = document.getElementById('main-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled', 'py-1');
+                } else {
+                    header.classList.remove('scrolled', 'py-1');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

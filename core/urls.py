@@ -14,4 +14,5 @@ urlpatterns = [
 
     path('atelier-workspace/', views.atelier_kanban, name='atelier_kanban'),
     path('atelier-workspace/update/', views.update_inquiry_status, name='update_inquiry_status'),
+    path('atelier/', views.atelier_story, name='atelier'),
 ]

@@ -1,0 +1,338 @@
+{% extends 'core/base.html' %}
+{% block title %}ORANGERS | The Atelier Story{% endblock %}
+
+{% block content %}
+<style>
+    /* =========================================
+       IMMERSIVE ATELIER TYPOGRAPHY & LAYOUT
+       ========================================= */
+    .atelier-wrapper {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Scroll Reveal Animation Classes */
+    .reveal {
+        opacity: 0;
+        transform: translateY(60px);
+        transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.2s; }
+    .reveal-delay-2 { transition-delay: 0.4s; }
+
+    /* Hero Section */
+    .story-hero {
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 0 5%;
+        position: relative;
+    }
+    .hero-kicker {
+        font-size: 0.8rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 6px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    .hero-title {
+        font-size: clamp(3rem, 8vw, 8rem);
+        font-weight: 700;
+        letter-spacing: -2px;
+        line-height: 1;
+        color: #fff;
+        margin-bottom: 30px;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .hero-subtitle {
+        font-size: clamp(1rem, 2vw, 1.4rem);
+        color: var(--text-muted);
+        max-width: 700px;
+        line-height: 1.6;
+        font-weight: 400;
+    }
+
+    /* Chapter Sections */
+    .chapter {
+        padding: 120px 5%;
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: center;
+    }
+    .chapter.reverse {
+        grid-template-columns: 1fr 1fr;
+    }
+    .chapter.reverse .chapter-text {
+        order: -1; 
+    }
+
+    .chapter-num {
+        font-size: 1rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 4px;
+        margin-bottom: 20px;
+        display: block;
+    }
+    .chapter-title {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 600;
+        letter-spacing: -1px;
+        color: #fff;
+        margin-bottom: 30px;
+        line-height: 1.1;
+    }
+    .chapter-desc {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--text-muted);
+        font-weight: 400;
+        margin-bottom: 20px;
+    }
+
+    /* Claymorphism Media Frames */
+    .clay-media-frame {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        background: var(--clay-bg, #222225);
+        border-radius: 32px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 
+            15px 15px 30px rgba(0, 0, 0, 0.6), 
+            -15px -15px 30px rgba(255, 255, 255, 0.02),
+            inset 2px 2px 4px rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255,255,255,0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* Apple-style hardware acceleration for smooth scrolling */
+        transform: translateZ(0); 
+    }
+    
+    /* Horizontal frame for Map */
+    .clay-media-frame.wide-frame {
+        aspect-ratio: 16 / 10;
+    }
+
+    .clay-media-frame::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.5) 100%);
+        z-index: 1;
+        pointer-events: none; /* Allows interacting with map */
+    }
+    .clay-media-frame img, .clay-media-frame video, .clay-media-frame iframe {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: relative;
+        z-index: 0;
+        border: none;
+    }
+    .clay-media-frame img {
+        filter: grayscale(20%) contrast(110%);
+        transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .clay-media-frame:hover img {
+        transform: scale(1.05);
+    }
+
+    /* Manifesto Stats Row (Clay Cards) */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 5% 120px 5%;
+    }
+    .clay-stat-card {
+        background: var(--clay-bg, #222225);
+        padding: 50px 30px;
+        border-radius: 24px;
+        text-align: center;
+        box-shadow: var(--clay-shadow-out), var(--clay-shadow-in);
+        border: 1px solid rgba(255,255,255,0.03);
+    }
+    .stat-number {
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 10px;
+        letter-spacing: -2px;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    /* Founder Info Profile Box */
+    .founder-box {
+        margin-top: 30px;
+        padding: 24px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow: inset 4px 4px 8px rgba(0,0,0,0.5), inset -4px -4px 8px rgba(255,255,255,0.02);
+    }
+    .founder-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 4px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    .founder-title {
+        font-size: 0.75rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    @media (max-width: 992px) {
+        .chapter, .chapter.reverse {
+            grid-template-columns: 1fr;
+            gap: 50px;
+            padding: 80px 5%;
+        }
+        .chapter.reverse .chapter-text { order: 0; }
+        .clay-media-frame.wide-frame { aspect-ratio: 4 / 3; }
+        .stats-grid { grid-template-columns: 1fr; gap: 20px; padding-top: 0; }
+        .hero-title { font-size: 3.5rem; }
+    }
+</style>
+
+<div class="atelier-wrapper">
+    
+    <!-- Hero Sequence -->
+    <section class="story-hero reveal">
+        <div class="hero-kicker reveal reveal-delay-1">Haute Couture Production</div>
+        <h1 class="hero-title reveal reveal-delay-1">Mastery in <br>Apparel.</h1>
+        <p class="hero-subtitle reveal reveal-delay-2">We craft premium, ready-to-wear collections for sovereign boutiques and high-tier fashion labels, blending traditional tailoring with modern industrial scale.</p>
+    </section>
+
+    <!-- Chapter 01 -->
+    <section class="chapter">
+        <div class="clay-media-frame reveal">
+            <!-- Unsplash placeholder: Premium fabrics/textiles -->
+            <img src="https://images.unsplash.com/photo-1606231140502-b6dbdbfbceb8?q=80&w=1000&auto=format&fit=crop" alt="Premium Textile Sourcing">
+        </div>
+        <div class="chapter-text reveal reveal-delay-1">
+            <span class="chapter-num">01. GENESIS</span>
+            <h2 class="chapter-title">Verifiable Fabric Sourcing.</h2>
+            <p class="chapter-desc">Every thread processed inside our production centers originates from trusted botanical properties and premier textile mills. We bypass generic broker systems to secure the finest cottons, silks, and linens directly from the source, ensuring uncompromising quality from raw fiber to final garment.</p>
+        </div>
+    </section>
+
+    <!-- Chapter 02 (Reverse Layout) -->
+    <section class="chapter reverse">
+        <div class="clay-media-frame reveal">
+            <!-- Unsplash placeholder: Sewing/Tailoring -->
+            <img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?q=80&w=1000&auto=format&fit=crop" alt="Precision Tailoring">
+        </div>
+        <div class="chapter-text reveal reveal-delay-1">
+            <span class="chapter-num">02. CRAFT</span>
+            <h2 class="chapter-title">Precision Tailoring.</h2>
+            <p class="chapter-desc">Our ateliers utilize state-of-the-art pattern cutting and high-density stitching techniques. By merging classical haute couture tailoring with advanced garment manufacturing capabilities, we guarantee a flawless fit, superior drape, and exceptional finish—whether crafting 50 bespoke pieces or a full run of 5,000 units.</p>
+        </div>
+    </section>
+
+    <!-- Chapter 03 -->
+    <section class="chapter">
+        <div class="clay-media-frame reveal">
+            <!-- Unsplash placeholder: Finished clothing -->
+            <img src="https://images.unsplash.com/photo-1558769132-cb1fac08b4fa?q=80&w=1000&auto=format&fit=crop" alt="Finished Garments">
+        </div>
+        <div class="chapter-text reveal reveal-delay-1">
+            <span class="chapter-num">03. DEPLOYMENT</span>
+            <h2 class="chapter-title">White-Label Curations.</h2>
+            <p class="chapter-desc">Garments are meticulously pressed, folded, and delivered in curated shipments. Each piece is finished with premium wash-tags and labels, tailored specifically to seamlessly accept your brand's unique identity right before retail deployment.</p>
+        </div>
+    </section>
+
+    <!-- Chapter 04: The Location & Founder -->
+    <section class="chapter reverse" style="padding-top: 40px;">
+        <div class="clay-media-frame wide-frame reveal">
+            <!-- Interactive Google Map showing Ahmedabad, Gujarat -->
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14687.602416082516!2d72.56593812257051!3d23.027421466172726!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e85004a630eff%3A0x8e3927fa79a65436!2sS.S.%20APPARELS!5e0!3m2!1sen!2sin!4v1781356077242!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>        </div>
+        <div class="chapter-text reveal reveal-delay-1">
+            <span class="chapter-num">04. OUR ROOTS</span>
+            <h2 class="chapter-title">The Heart of Textiles.</h2>
+            <p class="chapter-desc">Headquartered in the vibrant city of <strong>Ahmedabad, Gujarat, India</strong>—globally recognized for its profound heritage as the "Manchester of the East"—our atelier draws inspiration from generations of textile mastery. We combine this deeply rooted heritage with modern, sustainable production methods.</p>
+            
+            <div class="founder-box">
+                <div class="founder-name">The Orangers Vision</div>
+                <span class="founder-title">Founder & Master Creative</span>
+                <p class="chapter-desc" style="font-size: 0.9rem; margin-bottom: 0;">Driven by a passion for exquisite textiles and ethical manufacturing, the founders established Orangers to bridge the gap between bespoke luxury craftsmanship and reliable B2B scale. Every collection is supervised to ensure the highest global standards are met.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+        <div class="clay-stat-card reveal">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">In-House Production</div>
+        </div>
+        <div class="clay-stat-card reveal reveal-delay-1">
+            <div class="stat-number">50</div>
+            <div class="stat-label">Unit Minimum Scale</div>
+        </div>
+        <div class="clay-stat-card reveal reveal-delay-2">
+            <div class="stat-number">360°</div>
+            <div class="stat-label">Ethical Craftsmanship</div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // Apple-Style Scroll Reveal Observer
+    document.addEventListener("DOMContentLoaded", () => {
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, {
+            rootMargin: '0px 0px -100px 0px', // Triggers slightly before element comes fully into view
+            threshold: 0.1
+        });
+
+        reveals.forEach(reveal => {
+            revealObserver.observe(reveal);
+        });
+        
+        // Trigger the hero animation immediately on load
+        setTimeout(() => {
+            document.querySelectorAll('.story-hero.reveal, .story-hero .reveal').forEach(el => {
+                el.classList.add('active');
+            });
+        }, 100);
+    });
+</script>
+{% endblock %}

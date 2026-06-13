@@ -1,22 +1,41 @@
 {% extends 'core/base.html' %}
 {% block content %}
 <style>
-    /* BREAK OUT OF BASE.HTML CONTAINER */
+    /* =========================================
+       BREAK OUT OF BASE.HTML CONTAINER
+       ========================================= */
     main { 
         max-width: 100% !important; 
         padding: 0 !important; 
         margin: 0 !important; 
-        background: #000;
+        background: var(--bg-main, #000);
     }
     
-    /* FULLSCREEN SCROLL SNAPPING */
+    /* =========================================
+       FULLSCREEN SCROLL SNAPPING & MOTION
+       ========================================= */
     html {
         scroll-snap-type: y mandatory;
         scroll-behavior: smooth;
     }
     footer { scroll-snap-align: end; margin-top: 0 !important; }
 
-    /* FULL BLEED CAMPAIGN SLIDE */
+    /* Continuous Motion Morphism Orbs */
+    .motion-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.4;
+        z-index: 1;
+        pointer-events: none;
+        animation: floatOrb 15s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .orb-1 { width: 40vw; height: 40vw; background: var(--accent, #ff9f0a); top: -10%; left: -10%; }
+    .orb-2 { width: 50vw; height: 50vw; background: rgba(255,255,255,0.1); bottom: -20%; right: -10%; animation-delay: -5s; }
+
+    /* =========================================
+       FULL BLEED CAMPAIGN SLIDE
+       ========================================= */
     .campaign-slide {
         position: relative;
         width: 100vw;
@@ -24,118 +43,191 @@
         scroll-snap-align: start;
         display: flex;
         flex-direction: column;
-        justify-content: flex-end; 
-        padding: 8% 5%;
+        justify-content: center; /* Center content vertically */
+        padding: 0 5%;
         overflow: hidden;
         background: #000;
     }
 
-    /* Edge-to-Edge Image (No stretching, beautiful crop) */
+    /* Edge-to-Edge Image with Slow Motion Morphing */
     .campaign-bg {
         position: absolute;
         top: 0; left: 0; 
         width: 100%; height: 100%;
         object-fit: cover;
-        object-position: center; /* Keeps the center of the photo in view */
+        object-position: center; 
         z-index: 1;
-        opacity: 0.6; /* Darkened slightly so text is always readable */
-        transform: scale(1.1); 
-        transition: transform 2.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 2s ease;
+        opacity: 0; 
+        transform: scale(1.15); 
+        filter: blur(10px) brightness(0.5);
+        transition: transform 3s cubic-bezier(0.16, 1, 0.3, 1), 
+                    opacity 2.5s ease,
+                    filter 2.5s ease;
     }
 
+    /* Cinematic Gradient Overlay */
     .campaign-overlay {
         position: absolute;
         bottom: 0; left: 0;
-        width: 100%; height: 60%;
-        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        width: 100%; height: 100%;
+        background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.6) 100%);
         z-index: 2;
         pointer-events: none;
     }
 
+    /* Motion Morphism Glass Card */
     .slide-content {
         position: relative;
         z-index: 3;
-        max-width: 900px;
+        max-width: 800px;
+        background: rgba(20, 20, 22, 0.4);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        padding: 60px 50px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 2px 2px 4px rgba(255,255,255,0.05);
         opacity: 0;
-        transform: translateY(40px);
-        transition: opacity 1.2s ease 0.4s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s;
+        transform: translateY(60px) scale(0.95);
+        transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, 
+                    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
     }
 
-    .campaign-slide.is-visible .slide-content { opacity: 1; transform: translateY(0); }
-    .campaign-slide.is-visible .campaign-bg { transform: scale(1); opacity: 0.8; }
+    .campaign-slide.is-visible .slide-content { 
+        opacity: 1; 
+        transform: translateY(0) scale(1); 
+    }
+    .campaign-slide.is-visible .campaign-bg { 
+        transform: scale(1); 
+        opacity: 0.8; 
+        filter: blur(0px) brightness(0.8);
+    }
 
-    /* Typography */
-    .kicker { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
-    .title { font-size: clamp(3rem, 6vw, 6rem); font-weight: 300; text-transform: uppercase; letter-spacing: 8px; line-height: 1.1; margin-bottom: 24px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
-    .desc { font-size: 1rem; color: #d4d4d8; line-height: 1.6; margin-bottom: 40px; letter-spacing: 1px; max-width: 600px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+    /* Haute Couture Typography */
+    .kicker { 
+        font-size: 0.75rem; 
+        letter-spacing: 5px; 
+        text-transform: uppercase; 
+        color: var(--accent); 
+        margin-bottom: 20px; 
+        font-weight: 600;
+    }
+    .title { 
+        font-size: clamp(2.5rem, 6vw, 5.5rem); 
+        font-weight: 400; 
+        text-transform: uppercase; 
+        letter-spacing: 4px; 
+        line-height: 1.05; 
+        margin-bottom: 24px; 
+        color: #fff;
+    }
+    .desc { 
+        font-size: 1.05rem; 
+        color: #e4e4e7; 
+        line-height: 1.7; 
+        margin-bottom: 40px; 
+        font-weight: 300; 
+    }
 
+    /* Motion Pill Button */
     .btn-campaign {
         display: inline-block;
-        border: 1px solid var(--text-main);
-        color: var(--text-main);
-        background: transparent;
+        background: #fff;
+        color: #000;
         padding: 18px 40px;
+        border-radius: 100px;
         text-transform: uppercase;
-        letter-spacing: 4px;
+        letter-spacing: 3px;
+        font-weight: 600;
         font-size: 0.75rem;
         text-decoration: none;
-        transition: all 0.5s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .btn-campaign:hover { background: var(--text-main); color: var(--bg-main); }
+    .btn-campaign:hover { 
+        background: var(--accent); 
+        color: #fff; 
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(255, 159, 10, 0.4);
+    }
 
-
-    /* THE MANIFESTO */
+    /* =========================================
+       THE ATELIER PHILOSOPHY (Manifesto)
+       ========================================= */
     .manifesto-slide {
         position: relative;
         width: 100vw;
         min-height: 100vh;
         scroll-snap-align: start;
-        background: #000;
+        background: var(--bg-main, #000);
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 10% 15%;
+        padding: 10% 10%;
+        overflow: hidden;
     }
     
     .manifesto-row {
         position: relative;
-        padding: 60px 0;
-        border-top: 1px solid rgba(255,255,255,0.1);
+        z-index: 2;
+        padding: 50px 40px;
+        margin-bottom: 20px;
+        background: rgba(255,255,255,0.02);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 24px;
         display: flex;
-        align-items: baseline;
-        gap: 80px;
+        align-items: center;
+        gap: 60px;
         opacity: 0;
-        transform: translateX(-40px);
+        transform: translateX(-50px);
         transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .manifesto-row:last-child { border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .manifesto-row:hover {
+        background: rgba(255,255,255,0.04);
+        transform: translateX(10px) !important;
+        border-color: rgba(255,255,255,0.1);
+    }
+
     .manifesto-slide.is-visible .manifesto-row { opacity: 1; transform: translateX(0); }
-    .manifesto-slide.is-visible .manifesto-row:nth-child(2) { transition-delay: 0.2s; }
-    .manifesto-slide.is-visible .manifesto-row:nth-child(3) { transition-delay: 0.4s; }
-    .manifesto-slide.is-visible .manifesto-row:nth-child(4) { transition-delay: 0.6s; }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(2) { transition-delay: 0.1s; }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(3) { transition-delay: 0.3s; }
+    .manifesto-slide.is-visible .manifesto-row:nth-child(4) { transition-delay: 0.5s; }
 
-    .m-num { font-size: 1.5rem; color: var(--accent); font-weight: 300; }
-    .m-title { font-size: 2.5rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 300; width: 400px; flex-shrink: 0; }
-    .m-text { font-size: 1rem; color: var(--text-muted); line-height: 1.8; max-width: 500px; font-weight: 300; }
+    .m-num { font-size: 2rem; color: var(--accent); font-weight: 300; letter-spacing: -2px; }
+    .m-title { font-size: clamp(1.8rem, 3vw, 2.5rem); text-transform: uppercase; letter-spacing: 2px; font-weight: 500; width: 350px; flex-shrink: 0; color: #fff; line-height: 1.1; }
+    .m-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.8; max-width: 600px; font-weight: 400; }
 
-    @media (max-width: 1000px) {
-        .title { font-size: 2.5rem; letter-spacing: 4px; }
-        .manifesto-slide { padding: 15% 5%; }
-        .manifesto-row { flex-direction: column; gap: 20px; padding: 40px 0; }
-        .m-title { width: 100%; font-size: 1.8rem; }
+    @keyframes floatOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(5vw, 5vh) scale(1.2); }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 992px) {
+        .slide-content { padding: 40px 30px; }
+        .manifesto-slide { padding: 15% 5%; display: block; overflow-y: auto; scroll-snap-align: none; }
+        .manifesto-row { flex-direction: column; align-items: flex-start; gap: 20px; padding: 40px 30px; }
+        .m-title { width: 100%; }
+        .m-num { margin-bottom: -10px; }
     }
 </style>
 
 <!-- SLIDE 1: Static Hero Brand Statement -->
 <section class="campaign-slide">
+    <!-- Continuous Motion Orbs -->
+    <div class="motion-orb orb-1"></div>
+    <div class="motion-orb orb-2"></div>
+    
     <div class="campaign-bg" style="background: radial-gradient(circle at center, #1a1a24 0%, #000 100%);"></div>
     <div class="campaign-overlay"></div>
     
     <div class="slide-content">
-        <div class="kicker">Est. 2026 // Global Infrastructure</div>
-        <h1 class="title">Architecture<br>Of Clothing.</h1>
-        <p class="desc">A vertically integrated B2B manufacturing collective. Engineering premium, ready-to-wear apparel matrices for sovereign boutiques and high-tier fashion labels at industrial scale.</p>
-        <a href="{% url 'catalog' %}" class="btn-campaign">Access Matrix</a>
+        <div class="kicker">Est. 2026 // Global Garment Production</div>
+        <h1 class="title">The Art Of<br>Tailoring.</h1>
+        <p class="desc">A vertically integrated B2B haute couture collective. Crafting premium, ready-to-wear silhouettes and custom collections for sovereign boutiques and luxury fashion labels at a global scale.</p>
+        <a href="{% url 'catalog' %}" class="btn-campaign">View Collection</a>
     </div>
 </section>
 
@@ -159,24 +251,26 @@
 
 <!-- FINAL SLIDE: The Operations Manifesto -->
 <section class="manifesto-slide" id="operations">
-    <div class="kicker" style="margin-bottom: 60px;">The Ecosystem Architecture</div>
+    <div class="motion-orb orb-2" style="background: rgba(255, 159, 10, 0.15); top: 20%; left: 10%;"></div>
+    
+    <div class="kicker" style="margin-bottom: 40px; padding-left: 10px;">The Atelier Philosophy</div>
     
     <div class="manifesto-row">
         <div class="m-num">01</div>
-        <div class="m-title">Verifiable<br>Sourcing.</div>
-        <div class="m-text">Every thread processed inside our production centers originates from contract-backed botanical properties. We bypass generic broker systems to secure premier cotton and linens directly from the soil source.</div>
+        <div class="m-title">Pristine<br>Sourcing.</div>
+        <div class="m-text">Every thread processed inside our production centers originates from trusted, premium textile mills. We bypass generic broker systems to secure the finest fabrics directly from the raw fiber source.</div>
     </div>
     
     <div class="manifesto-row">
         <div class="m-num">02</div>
-        <div class="m-title">Matrix<br>Scaling.</div>
-        <div class="m-text">Replacing rigid fixed-price structures with fluid algorithmic pricing curves. Scale down to mid-tier 50-unit exploratory runs or ramp up to macro industrial shipments seamlessly without friction.</div>
+        <div class="m-title">Fluid<br>Scaling.</div>
+        <div class="m-text">Replacing rigid manufacturing structures with bespoke volume tiers. Scale down to intimate 50-unit capsule collections or ramp up to macro global shipments seamlessly and without friction.</div>
     </div>
     
     <div class="manifesto-row">
         <div class="m-num">03</div>
-        <div class="m-title">White-Label<br>Logistics.</div>
-        <div class="m-text">Delivered in neutral, highly protected container packages complete with custom-punched structural wash-tags prepared specifically for your company's localized branding drop.</div>
+        <div class="m-title">White-Label<br>Curations.</div>
+        <div class="m-text">Delivered in pristine, highly protected garment carriers complete with custom-woven structural wash-tags prepared specifically for your brand's bespoke retail debut.</div>
     </div>
 </section>
 
@@ -189,10 +283,11 @@
                 if (entry.isIntersecting) {
                     entry.target.classList.add('is-visible');
                 } else {
+                    // Remove class when out of view to re-trigger animations on scroll back
                     entry.target.classList.remove('is-visible');
                 }
             });
-        }, { threshold: 0.35 });
+        }, { threshold: 0.25 });
 
         slides.forEach(slide => observer.observe(slide));
     });

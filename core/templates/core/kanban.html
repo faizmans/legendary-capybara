@@ -3,9 +3,48 @@
 
 {% block content %}
 <style>
-    /* Workspace Hero */
-    .workspace-header { padding: 40px 5%; }
-    .workspace-header h1 { font-size: 2rem; letter-spacing: 6px; text-transform: uppercase; font-weight: 300; }
+    /* Workspace Hero & Search */
+    .workspace-header { 
+        padding: 40px 5%; 
+        display: flex; 
+        flex-direction: column;
+        gap: 20px;
+    }
+    @media(min-width: 992px) {
+        .workspace-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+    }
+    .workspace-header h1 { font-size: 2rem; letter-spacing: 6px; text-transform: uppercase; font-weight: 300; margin-bottom: 5px; }
+    
+    /* Premium Search Bar */
+    .search-container { position: relative; width: 100%; max-width: 100%; }
+    @media(min-width: 992px) {
+        .search-container { max-width: 350px; }
+    }
+    .search-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 12px 20px 12px 40px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    .search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(255, 107, 0, 0.15);
+        background: rgba(0, 0, 0, 0.5);
+    }
+    .search-icon {
+        position: absolute; left: 15px; top: 50%;
+        transform: translateY(-50%); opacity: 0.5; font-size: 0.9rem;
+    }
 
     /* The Pipeline Board */
     .kanban-board {
@@ -13,18 +52,17 @@
         grid-template-columns: repeat(4, 1fr);
         gap: 20px;
         padding: 0 5% 40px 5%;
-        height: 70vh;
+        height: 72vh;
         overflow-x: auto;
     }
 
     .kanban-column {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
         border-radius: 12px;
-        backdrop-filter: blur(10px);
         display: flex;
         flex-direction: column;
-        min-width: 280px; /* Ensures it looks good on mobile */
+        min-width: 300px;
     }
 
     .column-header {
@@ -36,94 +74,297 @@
     }
 
     .status-badge {
-        font-size: 0.6rem;
-        padding: 4px 10px;
+        font-size: 0.65rem;
+        padding: 5px 12px;
         border-radius: 20px;
         text-transform: uppercase;
         letter-spacing: 1px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.1);
     }
 
     .drop-zone {
-        flex: 1;
-        padding: 15px;
-        overflow-y: auto;
+        flex: 1; padding: 15px; overflow-y: auto; min-height: 150px;
     }
+    .drop-zone::-webkit-scrollbar { width: 6px; }
+    .drop-zone::-webkit-scrollbar-track { background: transparent; }
+    .drop-zone::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    .drop-zone::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+    .drop-zone.drag-over { background: rgba(255, 255, 255, 0.03); border-radius: 0 0 12px 12px; }
 
-    /* Cards - The "Luxury Ticket" look */
+    /* =========================================
+       APPLE-INSPIRED CARD AESTHETIC
+       ========================================= */
     .inquiry-card {
-        background: #0d0d0d;
-        border: 1px solid rgba(255,255,255,0.05);
+        background: rgba(30, 30, 32, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
         padding: 20px;
-        margin-bottom: 15px;
+        margin-bottom: 16px;
         cursor: grab;
-        border-radius: 8px;
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        border-left: 3px solid transparent;
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                    background 0.4s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
-    .inquiry-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .inquiry-card.drag-active { opacity: 0.3; }
 
-    .card-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-    .card-meta { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+    .inquiry-card:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        background: rgba(45, 45, 48, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
 
-    /* Drag effects */
-    .drop-zone.drag-over { background: rgba(255, 107, 0, 0.05); border: 1px dashed var(--accent); }
+    .inquiry-card.drag-active {
+        opacity: 0.5;
+        transform: scale(0.95);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
 
+    /* Wrap the inner content to handle clicks without breaking drag */
+    .card-click-zone { cursor: pointer; }
+
+    .apple-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .apple-card-id {
+        background: rgba(255, 255, 255, 0.1);
+        color: #f5f5f7;
+        font-size: 0.65rem; font-weight: 600;
+        padding: 4px 10px; border-radius: 12px; letter-spacing: 0.5px;
+    }
+
+    .apple-status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    #new .apple-status-dot { background: #ff9f0a; }        
+    #quoted .apple-status-dot { background: #0a84ff; }     
+    #production .apple-status-dot { background: #ffd60a; } 
+    #shipped .apple-status-dot { background: #32d74b; }    
+
+    .apple-card-title { font-size: 1.05rem; font-weight: 600; color: #ffffff; margin-bottom: 4px; letter-spacing: -0.3px; }
+    .apple-card-meta { font-size: 0.8rem; color: #86868b; font-weight: 400; }
+
+    .apple-card-footer {
+        margin-top: 18px; padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.75rem; color: #86868b; font-weight: 500;
+    }
+    .apple-icon { width: 14px; height: 14px; fill: currentColor; opacity: 0.8; }
+
+    /* =========================================
+       APPLE-INSPIRED MODAL (POPUP)
+       ========================================= */
+    .apple-modal-content { 
+        background: rgba(30, 30, 32, 0.95); 
+        backdrop-filter: blur(30px); 
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.15); 
+        border-radius: 24px; 
+        box-shadow: 0 25px 50px rgba(0,0,0,0.7);
+    }
+    .apple-modal-header { 
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
+        padding: 24px 32px; 
+    }
+    .apple-modal-body { 
+        padding: 32px; 
+        color: #f5f5f7; 
+        font-size: 0.9rem; 
+        line-height: 1.6; 
+    }
+    .apple-detail-label { 
+        color: #86868b; 
+        text-transform: uppercase; 
+        letter-spacing: 1px; 
+        font-size: 0.7rem; 
+        margin-bottom: 6px; 
+        display: block; 
+        font-weight: 600;
+    }
+    .apple-detail-value { 
+        margin-bottom: 24px; 
+        font-size: 1rem; 
+        font-weight: 500; 
+    }
+    .apple-notes-box {
+        background: rgba(0,0,0,0.3); 
+        padding: 20px; 
+        border-radius: 12px; 
+        border: 1px solid rgba(255,255,255,0.05);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    /* Responsive Mobile Grid Overrides */
     @media (max-width: 992px) {
-        .kanban-board { grid-template-columns: 1fr; height: auto; }
+        .kanban-board { 
+            grid-template-columns: 1fr; 
+            height: auto; 
+            overflow-x: hidden;
+        }
+        .kanban-column {
+            margin-bottom: 25px;
+            min-height: 400px;
+        }
+        .apple-modal-body { padding: 24px; }
     }
 </style>
 
 <div class="workspace-header">
-    <h1>Production Pipeline</h1>
+    <div>
+        <h1>Production Pipeline</h1>
+        <p style="font-size: 0.8rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0;">
+            Internal Global Workflow
+        </p>
+    </div>
+    <div class="search-container">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+        </svg>
+        <input type="text" id="kanbanSearch" class="search-input" placeholder="Search ID, Company, or Email..." onkeyup="filterKanban()">
+    </div>
 </div>
 
 <div class="kanban-board">
     {% for status, label in inquiries.model.STATUS_CHOICES %}
     <div class="kanban-column">
         <div class="column-header">
-            <span class="text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">{{ label }}</span>
-            <span class="status-badge bg-dark" id="count-{{ status }}">0</span>
+            <span class="text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px; font-weight: 600;">{{ label }}</span>
+            <span class="status-badge" id="count-{{ status }}">0</span>
         </div>
         <div class="drop-zone" id="{{ status }}" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+            
             {% for req in inquiries %}{% if req.status == status %}
+                <!-- The Draggable Card -->
                 <div class="inquiry-card" id="card-{{ req.id }}" draggable="true" ondragstart="drag(event)" ondragend="dragEnd(event)">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="card-meta" style="color: var(--accent);">RFP-{{ req.id|stringformat:"04d" }}</span>
+                    
+                    <!-- The Clickable Zone for Modal -->
+                    <div class="card-click-zone" data-bs-toggle="modal" data-bs-target="#inquiryModal{{ req.id }}">
+                        <div class="apple-card-header">
+                            <span class="apple-card-id">RFP-{{ req.id|stringformat:"04d" }}</span> 
+                            <div class="apple-status-dot"></div>
+                        </div>
+                        
+                        <div class="apple-card-title">{{ req.company_name }}</div>
+                        <div class="apple-card-meta">{{ req.contact_email }}</div>
+                        
+                        <div class="apple-card-footer">
+                            <svg class="apple-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 16.5C21 16.88 20.79 17.21 20.47 17.38L12.53 21.58C12.21 21.75 11.79 21.75 11.47 21.58L3.53 17.38C3.21 17.21 3 16.88 3 16.5V7.5C3 7.12 3.21 6.79 3.53 6.62L11.47 2.42C11.79 2.25 12.21 2.25 12.53 2.42L20.47 6.62C20.79 6.79 21 7.12 21 7.5V16.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                                <path d="M3.27 6.96L12 11.5L20.73 6.96" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 21.5V11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>{{ req.items.count|default:"-" }} Items Configured</span>
+                        </div>
                     </div>
-                    <div class="card-title">{{ req.company_name }}</div>
-                    <div class="card-meta">{{ req.contact_email }}</div>
+
                 </div>
             {% endif %}{% endfor %}
+            
         </div>
     </div>
     {% endfor %}
 </div>
 
+<!-- Responsive Apple-Style Modals -->
+{% for req in inquiries %}
+<div class="modal fade" id="inquiryModal{{ req.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content apple-modal-content">
+            <div class="modal-header apple-modal-header border-0 pb-0">
+                <div>
+                    <span style="color: #86868b; font-size: 0.75rem; font-weight: 600; letter-spacing: 1px;">RFP-{{ req.id|stringformat:"04d" }} &bull; {{ req.created_at|date:"M d, Y" }}</span>
+                    <h4 class="modal-title mt-2" style="font-weight: 600; letter-spacing: -0.5px; color: #fff;">{{ req.company_name }}</h4>
+                </div>
+                <button type="button" class="btn-close btn-close-white opacity-50" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body apple-modal-body">
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <span class="apple-detail-label">Contact Email</span>
+                        <div class="apple-detail-value">{{ req.contact_email }}</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <span class="apple-detail-label">Tax ID / Business Reg</span>
+                        <div class="apple-detail-value">{{ req.business_tax_id|default:"Not Provided" }}</div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <span class="apple-detail-label mb-3">Client Specifications & Notes</span>
+                        <div class="apple-notes-box">
+                            {{ req.message|default:"No additional notes provided by the client." }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
 <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
 
 <script>
-    function updateCounters() {
-        const statuses = ['new', 'quoted', 'production', 'shipped'];
-        statuses.forEach(status => {
-            const count = document.getElementById(status).children.length;
-            document.getElementById('count-' + status).innerText = count;
+    // ==========================================
+    // CRITICAL MODAL FIX: Move Modals to Body
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", function() {
+        // This solves the "broken screen" / trapped modal backdrop issue
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            document.body.appendChild(modal);
+        });
+        updateCounters();
+    });
+
+    // SMART SEARCH
+    function filterKanban() {
+        const query = document.getElementById('kanbanSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('.inquiry-card');
+        
+        cards.forEach(card => {
+            const cardText = card.innerText.toLowerCase();
+            card.style.display = cardText.includes(query) ? 'block' : 'none';
         });
     }
 
-    document.addEventListener("DOMContentLoaded", updateCounters);
+    // DRAG AND DROP & SYNC
+    function updateCounters() {
+        const dropZones = document.querySelectorAll('.drop-zone');
+        dropZones.forEach(zone => {
+            const countId = 'count-' + zone.id;
+            const counterElement = document.getElementById(countId);
+            if(counterElement) {
+                counterElement.innerText = zone.querySelectorAll('.inquiry-card').length;
+            }
+        });
+    }
 
     function allowDrop(ev) { ev.preventDefault(); }
     function dragEnter(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
     function dragLeave(ev) { ev.currentTarget.classList.remove('drag-over'); }
-    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); ev.target.classList.add('drag-active'); }
-    function dragEnd(ev) { ev.target.classList.remove('drag-active'); }
+    
+    function drag(ev) { 
+        ev.dataTransfer.setData("text", ev.currentTarget.id); 
+        ev.currentTarget.classList.add('drag-active'); 
+    }
+    
+    function dragEnd(ev) { 
+        ev.currentTarget.classList.remove('drag-active'); 
+    }
 
     function drop(ev) {
         ev.preventDefault();
         const dropZone = ev.currentTarget;
         dropZone.classList.remove('drag-over');
-        const card = document.getElementById(ev.dataTransfer.getData("text"));
+        
+        const cardId = ev.dataTransfer.getData("text");
+        if (!cardId) return; 
+        
+        const card = document.getElementById(cardId);
         dropZone.appendChild(card);
         updateCounters();
 
@@ -131,7 +372,9 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.getElementById('csrfToken').value },
             body: JSON.stringify({ 'inquiry_id': card.id.replace('card-', ''), 'new_status': dropZone.id })
-        });
+        }).then(response => {
+            if (!response.ok) alert("Database Sync Failed. Please refresh the page.");
+        }).catch(err => console.error("Sync Error:", err));
     }
 </script>
-{% endblock %}
+{% endblock %}  

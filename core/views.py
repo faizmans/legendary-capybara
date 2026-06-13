@@ -141,3 +141,7 @@ def update_inquiry_status(request):
         inquiry.save()
         return JsonResponse({'success': True})
     return JsonResponse({'success': False}, status=400)
+
+def atelier_story(request):
+    """Immersive storytelling page for the manufacturing process."""
+    return render(request, 'core/atelier.html')
